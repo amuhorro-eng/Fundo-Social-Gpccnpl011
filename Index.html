@@ -1,0 +1,1970 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fundo Social – Gestão</title>
+<style>
+/* ============================================================
+   DESIGN TOKENS
+   Palette: Azul institucional + verde-esmeralda de acento,
+   fundo slate claro, superfícies brancas.
+   Tipografia: system-ui para UI, monospace para dados numéricos.
+   Assinatura: barra lateral com degradê azul → índigo e stat
+   cards com borda-top colorida categórica.
+============================================================ */
+:root {
+  --brand-600: #1d4ed8;
+  --brand-700: #1e40af;
+  --brand-800: #1e3a8a;
+  --brand-50:  #eff6ff;
+  --brand-100: #dbeafe;
+  --accent:    #059669;
+  --accent-lt: #d1fae5;
+  --danger:    #dc2626;
+  --danger-lt: #fee2e2;
+  --warn:      #d97706;
+  --warn-lt:   #fef3c7;
+  --neutral-50:  #f8fafc;
+  --neutral-100: #f1f5f9;
+  --neutral-200: #e2e8f0;
+  --neutral-300: #cbd5e1;
+  --neutral-400: #94a3b8;
+  --neutral-500: #64748b;
+  --neutral-600: #475569;
+  --neutral-700: #334155;
+  --neutral-800: #1e293b;
+  --neutral-900: #0f172a;
+  --surface:  #ffffff;
+  --bg:       #f1f5f9;
+  --text:     #1e293b;
+  --text-muted: #64748b;
+  --border:   #e2e8f0;
+  --sidebar-w: 240px;
+  --radius:   10px;
+  --shadow:   0 1px 3px rgba(0,0,0,.08), 0 4px 16px rgba(0,0,0,.06);
+  --shadow-lg:0 8px 30px rgba(0,0,0,.12);
+  --font: system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --mono: 'SF Mono',ui-monospace,monospace;
+  --transition: .18s ease;
+}
+[data-theme="dark"] {
+  --surface:  #1e293b;
+  --bg:       #0f172a;
+  --text:     #e2e8f0;
+  --text-muted:#94a3b8;
+  --border:   #334155;
+  --neutral-100:#1e293b;
+  --neutral-200:#334155;
+  --brand-50: #1e3a8a22;
+  --brand-100:#1e3a8a55;
+  --accent-lt:#064e3b55;
+  --danger-lt:#7f1d1d55;
+  --warn-lt:  #78350f55;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:15px;scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;transition:background var(--transition),color var(--transition)}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer;font-family:inherit}
+input,select,textarea{font-family:inherit}
+img{max-width:100%}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--neutral-300);border-radius:99px}
+
+/* ── LOGIN SCREEN ── */
+#login-screen{
+  position:fixed;inset:0;background:linear-gradient(135deg,var(--brand-800) 0%,var(--brand-600) 60%,var(--accent) 100%);
+  display:flex;align-items:center;justify-content:center;z-index:9999;
+}
+.login-card{
+  background:var(--surface);border-radius:16px;padding:2.5rem;width:min(400px,90vw);
+  box-shadow:0 24px 64px rgba(0,0,0,.3);
+}
+.login-logo{text-align:center;margin-bottom:1.5rem}
+.login-logo .org-logo-img{width:72px;height:72px;border-radius:12px;object-fit:contain}
+.login-logo .logo-placeholder{
+  width:72px;height:72px;border-radius:12px;background:linear-gradient(135deg,var(--brand-700),var(--brand-600));
+  display:inline-flex;align-items:center;justify-content:center;font-size:2rem;color:#fff;
+}
+.login-logo h1{font-size:1.25rem;font-weight:700;margin-top:.75rem;color:var(--brand-700)}
+.login-logo p{font-size:.8rem;color:var(--text-muted);margin-top:.2rem}
+.login-field{margin-bottom:1rem}
+.login-field label{display:block;font-size:.82rem;font-weight:600;color:var(--text-muted);margin-bottom:.35rem;text-transform:uppercase;letter-spacing:.04em}
+.login-field input,
+.login-field select{
+  width:100%;padding:.65rem .9rem;border:1.5px solid var(--border);border-radius:var(--radius);
+  background:var(--bg);color:var(--text);font-size:.95rem;transition:border var(--transition);
+}
+.login-field input:focus,
+.login-field select:focus{outline:none;border-color:var(--brand-600)}
+.login-error{color:var(--danger);font-size:.82rem;margin-bottom:.75rem;display:none}
+.btn{
+  display:inline-flex;align-items:center;gap:.45rem;padding:.6rem 1.2rem;border-radius:var(--radius);
+  border:none;font-size:.9rem;font-weight:600;transition:all var(--transition);white-space:nowrap;
+}
+.btn-primary{background:var(--brand-600);color:#fff}
+.btn-primary:hover{background:var(--brand-700);transform:translateY(-1px);box-shadow:0 4px 12px rgba(29,78,216,.3)}
+.btn-secondary{background:var(--neutral-100);color:var(--text);border:1.5px solid var(--border)}
+.btn-secondary:hover{background:var(--neutral-200)}
+.btn-accent{background:var(--accent);color:#fff}
+.btn-accent:hover{background:#047857}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-danger:hover{background:#b91c1c}
+.btn-ghost{background:transparent;color:var(--text-muted);border:1.5px solid var(--border)}
+.btn-ghost:hover{background:var(--neutral-100)}
+.btn-full{width:100%;justify-content:center}
+.btn-sm{padding:.4rem .85rem;font-size:.82rem}
+.btn-icon{padding:.5rem;border-radius:8px}
+
+/* ── APP SHELL ── */
+#app{display:flex;min-height:100vh}
+#app.hidden{display:none}
+
+/* ── SIDEBAR ── */
+#sidebar{
+  width:var(--sidebar-w);min-width:var(--sidebar-w);height:100vh;position:fixed;top:0;left:0;
+  background:linear-gradient(180deg,var(--brand-800) 0%,var(--brand-700) 100%);
+  color:#fff;display:flex;flex-direction:column;z-index:100;
+  transition:transform var(--transition);overflow:hidden;
+}
+.sidebar-header{padding:1.25rem 1rem;border-bottom:1px solid rgba(255,255,255,.12)}
+.sidebar-brand{display:flex;align-items:center;gap:.65rem}
+.sidebar-brand .s-logo{
+  width:36px;height:36px;border-radius:8px;background:rgba(255,255,255,.15);
+  display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;
+  overflow:hidden;
+}
+.sidebar-brand .s-logo img{width:100%;height:100%;object-fit:contain}
+.sidebar-brand h2{font-size:.9rem;font-weight:700;line-height:1.2}
+.sidebar-brand p{font-size:.7rem;opacity:.6;margin-top:.1rem}
+
+.sidebar-user{padding:.75rem 1rem;border-bottom:1px solid rgba(255,255,255,.12);font-size:.78rem;opacity:.8}
+.sidebar-user strong{display:block;opacity:1;font-size:.82rem}
+
+.sidebar-nav{flex:1;padding:.5rem 0;overflow-y:auto}
+.nav-section{padding:.5rem 1rem .25rem;font-size:.68rem;font-weight:700;opacity:.45;text-transform:uppercase;letter-spacing:.1em}
+.nav-item{
+  display:flex;align-items:center;gap:.6rem;padding:.6rem 1rem;
+  font-size:.88rem;font-weight:500;opacity:.75;cursor:pointer;
+  transition:all var(--transition);border-left:3px solid transparent;
+}
+.nav-item:hover{opacity:1;background:rgba(255,255,255,.08)}
+.nav-item.active{opacity:1;background:rgba(255,255,255,.14);border-left-color:#fff}
+.nav-item .n-icon{font-size:1.05rem;width:20px;text-align:center}
+
+.sidebar-footer{padding:.75rem 1rem;border-top:1px solid rgba(255,255,255,.12)}
+.sidebar-footer .btn{font-size:.8rem;opacity:.8}
+.sidebar-footer .btn:hover{opacity:1}
+
+/* ── MAIN AREA ── */
+#main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh}
+
+.topbar{
+  background:var(--surface);border-bottom:1px solid var(--border);padding:.75rem 1.5rem;
+  display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;
+  box-shadow:0 1px 0 var(--border);
+}
+.topbar-left{display:flex;align-items:center;gap:.75rem}
+.topbar-title{font-size:1.1rem;font-weight:700}
+.topbar-right{display:flex;align-items:center;gap:.5rem}
+#menu-toggle{display:none;background:none;border:none;font-size:1.3rem;color:var(--text)}
+
+#page-content{padding:1.5rem;flex:1}
+
+/* ── SECTION PAGES ── */
+.page{display:none}
+.page.active{display:block}
+
+/* ── CARDS ── */
+.card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--border)}
+.card-header{padding:1rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.card-header h3{font-size:.95rem;font-weight:700}
+.card-body{padding:1.25rem}
+
+/* ── STAT CARDS ── */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-bottom:1.5rem}
+.stat-card{
+  background:var(--surface);border-radius:var(--radius);padding:1.1rem 1.25rem;
+  box-shadow:var(--shadow);border:1px solid var(--border);border-top:3px solid;
+  position:relative;overflow:hidden;
+}
+.stat-card.blue  {border-top-color:var(--brand-600)}
+.stat-card.green {border-top-color:var(--accent)}
+.stat-card.red   {border-top-color:var(--danger)}
+.stat-card.amber {border-top-color:var(--warn)}
+.stat-card.indigo{border-top-color:#6366f1}
+.stat-label{font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted)}
+.stat-value{font-size:1.6rem;font-weight:800;font-family:var(--mono);margin:.3rem 0 .1rem;line-height:1}
+.stat-sub{font-size:.75rem;color:var(--text-muted)}
+.stat-icon{position:absolute;right:1rem;top:50%;transform:translateY(-50%);font-size:2rem;opacity:.12}
+
+/* ── GRID LAYOUTS ── */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem}
+
+/* ── CHART ── */
+.chart-wrap{position:relative;height:220px}
+canvas.mini-chart{width:100%!important;height:100%!important}
+
+/* ── TABLE ── */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+thead th{
+  padding:.65rem .9rem;text-align:left;font-size:.75rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);
+  background:var(--neutral-100);border-bottom:1px solid var(--border);
+  white-space:nowrap;
+}
+tbody td{padding:.65rem .9rem;border-bottom:1px solid var(--border);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--neutral-50)}
+.badge{
+  display:inline-block;padding:.2rem .55rem;border-radius:99px;font-size:.72rem;font-weight:700;
+}
+.badge-green{background:var(--accent-lt);color:#065f46}
+.badge-red  {background:var(--danger-lt);color:#991b1b}
+.badge-blue {background:var(--brand-100);color:var(--brand-800)}
+.badge-amber{background:var(--warn-lt);color:#92400e}
+.badge-gray {background:var(--neutral-200);color:var(--neutral-600)}
+
+/* ── FORM ── */
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.85rem}
+.form-group{display:flex;flex-direction:column;gap:.3rem}
+.form-group label{font-size:.78rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em}
+.form-control{
+  padding:.6rem .85rem;border:1.5px solid var(--border);border-radius:8px;
+  background:var(--bg);color:var(--text);font-size:.9rem;transition:border var(--transition);
+}
+.form-control:focus{outline:none;border-color:var(--brand-600);background:var(--surface)}
+select.form-control option{background:var(--surface)}
+.form-actions{display:flex;gap:.5rem;justify-content:flex-end;padding-top:.5rem}
+
+/* ── SEARCH BAR ── */
+.search-bar{position:relative}
+.search-bar input{padding-left:2.2rem}
+.search-bar .s-icon{position:absolute;left:.7rem;top:50%;transform:translateY(-50%);color:var(--text-muted);pointer-events:none}
+
+/* ── MODAL ── */
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;
+  display:none;align-items:center;justify-content:center;padding:1rem;backdrop-filter:blur(2px);
+}
+.modal-backdrop.open{display:flex}
+.modal{
+  background:var(--surface);border-radius:14px;width:min(560px,95vw);max-height:92vh;
+  overflow-y:auto;box-shadow:var(--shadow-lg);animation:modal-in .22s ease;
+}
+@keyframes modal-in{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:none}}
+.modal-header{
+  padding:1.2rem 1.4rem;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;
+  background:var(--surface);z-index:1;
+}
+.modal-header h3{font-size:1rem;font-weight:700}
+.modal-close{background:none;border:none;font-size:1.4rem;color:var(--text-muted);line-height:1;padding:.1rem .3rem}
+.modal-close:hover{color:var(--text)}
+.modal-body{padding:1.4rem}
+.modal-footer{padding:1rem 1.4rem;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:.5rem}
+
+/* ── CONTRIB GRID (months) ── */
+.months-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:.5rem}
+.month-cell{
+  display:flex;flex-direction:column;align-items:center;gap:.3rem;
+  padding:.55rem .3rem;border-radius:8px;border:1.5px solid var(--border);cursor:pointer;
+  transition:all var(--transition);position:relative;
+}
+.month-cell.paid{background:var(--accent-lt);border-color:var(--accent)}
+.month-cell.paid .m-dot{background:var(--accent)}
+.month-cell.unpaid{background:var(--neutral-100)}
+.month-cell:hover{border-color:var(--brand-600)}
+.m-label{font-size:.68rem;font-weight:700;text-transform:uppercase;color:var(--text-muted)}
+.m-dot{width:10px;height:10px;border-radius:50%;background:var(--neutral-300)}
+.month-cell.paid .m-label{color:#065f46}
+
+/* ── PROGRESS BAR ── */
+.progress{height:6px;background:var(--neutral-200);border-radius:99px;overflow:hidden}
+.progress-bar{height:100%;border-radius:99px;background:var(--brand-600);transition:width .4s ease}
+
+/* ── TOAST ── */
+#toast-container{position:fixed;bottom:1.5rem;right:1.5rem;display:flex;flex-direction:column;gap:.5rem;z-index:9998}
+.toast{
+  background:var(--neutral-800);color:#fff;padding:.7rem 1.1rem;border-radius:10px;
+  font-size:.86rem;font-weight:500;box-shadow:var(--shadow-lg);
+  animation:toast-in .25s ease,toast-out .3s ease forwards;
+  animation-delay:0s,2.7s;display:flex;align-items:center;gap:.6rem;min-width:220px;
+}
+.toast.success{border-left:3px solid var(--accent)}
+.toast.error  {border-left:3px solid var(--danger)}
+.toast.info   {border-left:3px solid var(--brand-600)}
+@keyframes toast-in {from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+@keyframes toast-out{from{opacity:1}to{opacity:0;transform:translateX(30px)}}
+
+/* ── TOOLBAR ── */
+.toolbar{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:1rem}
+.toolbar-left{flex:1;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.toolbar-right{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+
+/* ── EMPTY STATE ── */
+.empty-state{text-align:center;padding:3rem 1rem;color:var(--text-muted)}
+.empty-state .e-icon{font-size:3rem;margin-bottom:.75rem;display:block}
+.empty-state p{font-size:.9rem}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:.25rem;border-bottom:1px solid var(--border);margin-bottom:1.25rem}
+.tab-btn{
+  padding:.55rem 1rem;border:none;background:none;font-size:.88rem;font-weight:600;
+  color:var(--text-muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;
+  transition:all var(--transition);
+}
+.tab-btn.active{color:var(--brand-600);border-bottom-color:var(--brand-600)}
+.tab-pane{display:none}
+.tab-pane.active{display:block}
+
+/* ── SETTINGS ── */
+.settings-section{margin-bottom:1.5rem}
+.settings-section h4{font-size:.85rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.85rem;padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:.5rem 0}
+.toggle-switch{position:relative;width:42px;height:24px;flex-shrink:0}
+.toggle-switch input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;inset:0;background:var(--neutral-300);border-radius:99px;cursor:pointer;transition:var(--transition)}
+.toggle-slider::before{content:'';position:absolute;height:18px;width:18px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:var(--transition)}
+.toggle-switch input:checked + .toggle-slider{background:var(--brand-600)}
+.toggle-switch input:checked + .toggle-slider::before{transform:translateX(18px)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  #sidebar{transform:translateX(-100%)}
+  #sidebar.open{transform:none;box-shadow:var(--shadow-lg)}
+  #main{margin-left:0}
+  #menu-toggle{display:block}
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .grid-2,.grid-3{grid-template-columns:1fr}
+  .months-grid{grid-template-columns:repeat(4,1fr)}
+  #page-content{padding:1rem}
+}
+@media(max-width:480px){
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .months-grid{grid-template-columns:repeat(3,1fr)}
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fade-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.page.active{animation:fade-in .22s ease}
+
+/* ── PRINT ── */
+@media print{
+  #sidebar,#menu-toggle,.topbar-right,.toolbar .btn,.no-print{display:none!important}
+  #main{margin-left:0}
+  body{background:#fff}
+  .card{box-shadow:none;border:1px solid #ddd}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     LOGIN SCREEN
+═══════════════════════════════════════════ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="logo-placeholder" id="login-logo-display">🏛️</div>
+      <h1 id="login-org-name">Fundo Social</h1>
+      <p>Sistema de Gestão</p>
+    </div>
+    <p id="login-error" class="login-error">Credenciais inválidas. Tente novamente.</p>
+    <div class="login-field">
+      <label>Perfil de Acesso</label>
+      <select id="login-profile">
+        <option value="admin">Administrador</option>
+        <option value="tesoureiro">Tesoureiro</option>
+        <option value="consulta">Consulta (somente leitura)</option>
+      </select>
+    </div>
+    <div class="login-field">
+      <label>Senha</label>
+      <input type="password" id="login-password" placeholder="Digite a senha" autocomplete="current-password">
+    </div>
+    <button class="btn btn-primary btn-full" onclick="doLogin()">Entrar</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     APP SHELL
+═══════════════════════════════════════════ -->
+<div id="app" class="hidden">
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-brand">
+        <div class="s-logo" id="sidebar-logo">🏛️</div>
+        <div>
+          <h2 id="sidebar-org-name">Fundo Social</h2>
+          <p>Gestão</p>
+        </div>
+      </div>
+    </div>
+    <div class="sidebar-user">
+      <span>Conectado como</span>
+      <strong id="sidebar-profile">—</strong>
+    </div>
+    <nav class="sidebar-nav" id="sidebar-nav">
+      <div class="nav-section">Principal</div>
+      <div class="nav-item active" data-page="dashboard"><span class="n-icon">📊</span> Dashboard</div>
+      <div class="nav-section">Gestão</div>
+      <div class="nav-item" data-page="members"><span class="n-icon">👥</span> Membros</div>
+      <div class="nav-item" data-page="contributions"><span class="n-icon">💰</span> Contribuições</div>
+      <div class="nav-item" data-page="inscriptions"><span class="n-icon">📋</span> Inscrições</div>
+      <div class="nav-item" data-page="expenses"><span class="n-icon">📤</span> Despesas</div>
+      <div class="nav-section">Análise</div>
+      <div class="nav-item" data-page="history"><span class="n-icon">🕐</span> Histórico</div>
+      <div class="nav-item" data-page="reports"><span class="n-icon">📄</span> Relatórios</div>
+      <div class="nav-section">Sistema</div>
+      <div class="nav-item" data-page="settings"><span class="n-icon">⚙️</span> Configurações</div>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="btn btn-ghost btn-sm btn-full" onclick="doLogout()">🚪 Sair</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div id="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="menu-toggle" onclick="toggleSidebar()">☰</button>
+        <span class="topbar-title" id="topbar-title">Dashboard</span>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-ghost btn-sm" onclick="toggleTheme()" title="Alternar tema">🌗</button>
+        <button class="btn btn-secondary btn-sm" onclick="openBackupModal()">💾 Backup</button>
+      </div>
+    </header>
+
+    <main id="page-content">
+
+      <!-- ══ DASHBOARD ══ -->
+      <section class="page active" id="page-dashboard">
+        <div class="stats-grid" id="dashboard-stats"></div>
+        <div class="grid-2" style="margin-bottom:1rem">
+          <div class="card">
+            <div class="card-header"><h3>💰 Entradas vs Saídas</h3></div>
+            <div class="card-body"><div class="chart-wrap"><canvas id="chart-balance"></canvas></div></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>📅 Contribuições por Mês</h3></div>
+            <div class="card-body"><div class="chart-wrap"><canvas id="chart-months"></canvas></div></div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><h3>👥 Últimos Membros</h3></div>
+            <div class="card-body table-wrap" id="dash-recent-members"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>📤 Últimas Despesas</h3></div>
+            <div class="card-body table-wrap" id="dash-recent-expenses"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ MEMBERS ══ -->
+      <section class="page" id="page-members">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <div class="search-bar">
+              <span class="s-icon">🔍</span>
+              <input class="form-control" id="member-search" placeholder="Pesquisar membro..." oninput="renderMembersTable()">
+            </div>
+          </div>
+          <div class="toolbar-right" id="member-actions">
+            <button class="btn btn-primary" onclick="openMemberModal()">➕ Novo Membro</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body table-wrap">
+            <table id="members-table">
+              <thead>
+                <tr>
+                  <th>#</th><th>Nome</th><th>Contacto</th><th>Cargo</th>
+                  <th>Inscrição</th><th>Estado</th><th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="members-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ CONTRIBUTIONS ══ -->
+      <section class="page" id="page-contributions">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <div class="search-bar">
+              <span class="s-icon">🔍</span>
+              <input class="form-control" id="contrib-search" placeholder="Pesquisar membro..." oninput="renderContribTable()">
+            </div>
+            <select class="form-control" id="contrib-year" onchange="renderContribTable()" style="width:auto"></select>
+          </div>
+          <div class="toolbar-right">
+            <span id="contrib-summary" style="font-size:.85rem;color:var(--text-muted)"></span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body table-wrap">
+            <table id="contrib-table">
+              <thead>
+                <tr>
+                  <th>Membro</th>
+                  <th>Jan</th><th>Fev</th><th>Mar</th><th>Abr</th>
+                  <th>Mai</th><th>Jun</th><th>Jul</th><th>Ago</th>
+                  <th>Set</th><th>Out</th><th>Nov</th><th>Dez</th>
+                  <th>Total</th><th>%</th>
+                </tr>
+              </thead>
+              <tbody id="contrib-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ INSCRIPTIONS ══ -->
+      <section class="page" id="page-inscriptions">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <div class="search-bar">
+              <span class="s-icon">🔍</span>
+              <input class="form-control" id="insc-search" placeholder="Pesquisar..." oninput="renderInscTable()">
+            </div>
+          </div>
+          <div class="toolbar-right" id="insc-actions">
+            <button class="btn btn-primary" onclick="openInscModal()">➕ Nova Inscrição</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Membro</th><th>Data</th><th>Valor Pago</th><th>Observação</th><th>Ações</th></tr></thead>
+              <tbody id="insc-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ EXPENSES ══ -->
+      <section class="page" id="page-expenses">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <div class="search-bar">
+              <span class="s-icon">🔍</span>
+              <input class="form-control" id="expense-search" placeholder="Pesquisar despesa..." oninput="renderExpensesTable()">
+            </div>
+            <select class="form-control" id="expense-year-filter" onchange="renderExpensesTable()" style="width:auto"></select>
+          </div>
+          <div class="toolbar-right" id="expense-actions">
+            <button class="btn btn-primary" onclick="openExpenseModal()">➕ Nova Despesa</button>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:1rem">
+          <div class="card-body">
+            <div class="stats-grid" id="expense-stats" style="margin-bottom:0"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Data</th><th>Motivo</th><th>Beneficiário</th><th>Valor</th><th>Obs.</th><th>Ações</th></tr></thead>
+              <tbody id="expenses-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ HISTORY ══ -->
+      <section class="page" id="page-history">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <select class="form-control" id="hist-year" onchange="renderHistory()" style="width:auto"></select>
+            <select class="form-control" id="hist-month" onchange="renderHistory()" style="width:auto">
+              <option value="">Todos os meses</option>
+              <option value="1">Janeiro</option><option value="2">Fevereiro</option>
+              <option value="3">Março</option><option value="4">Abril</option>
+              <option value="5">Maio</option><option value="6">Junho</option>
+              <option value="7">Julho</option><option value="8">Agosto</option>
+              <option value="9">Setembro</option><option value="10">Outubro</option>
+              <option value="11">Novembro</option><option value="12">Dezembro</option>
+            </select>
+            <select class="form-control" id="hist-type" onchange="renderHistory()" style="width:auto">
+              <option value="">Todos os tipos</option>
+              <option value="contribution">Contribuição</option>
+              <option value="inscription">Inscrição</option>
+              <option value="expense">Despesa</option>
+            </select>
+          </div>
+          <div class="toolbar-right">
+            <span id="hist-count" style="font-size:.84rem;color:var(--text-muted)"></span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body table-wrap">
+            <table>
+              <thead><tr><th>Data</th><th>Tipo</th><th>Descrição</th><th>Membro / Beneficiário</th><th>Valor</th></tr></thead>
+              <tbody id="history-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ REPORTS ══ -->
+      <section class="page" id="page-reports">
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab('rep','resumo',this)">Resumo Geral</button>
+          <button class="tab-btn" onclick="switchTab('rep','membros',this)">Membros</button>
+          <button class="tab-btn" onclick="switchTab('rep','financeiro',this)">Financeiro</button>
+        </div>
+        <div id="rep-tab-resumo" class="tab-pane active">
+          <div class="toolbar">
+            <div class="toolbar-right">
+              <button class="btn btn-secondary btn-sm" onclick="exportCSV('resumo')">📥 CSV</button>
+              <button class="btn btn-secondary btn-sm" onclick="exportJSON()">📦 JSON</button>
+              <button class="btn btn-secondary btn-sm" onclick="window.print()">🖨️ Imprimir</button>
+            </div>
+          </div>
+          <div id="report-resumo"></div>
+        </div>
+        <div id="rep-tab-membros" class="tab-pane">
+          <div class="toolbar">
+            <div class="toolbar-right">
+              <button class="btn btn-secondary btn-sm" onclick="exportCSV('membros')">📥 CSV</button>
+            </div>
+          </div>
+          <div class="card"><div class="card-body table-wrap" id="report-membros-table"></div></div>
+        </div>
+        <div id="rep-tab-financeiro" class="tab-pane">
+          <div class="toolbar">
+            <div class="toolbar-right">
+              <button class="btn btn-secondary btn-sm" onclick="exportCSV('financeiro')">📥 CSV</button>
+            </div>
+          </div>
+          <div class="card"><div class="card-body table-wrap" id="report-financeiro-table"></div></div>
+        </div>
+      </section>
+
+      <!-- ══ SETTINGS ══ -->
+      <section class="page" id="page-settings">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><h3>🏛️ Organização</h3></div>
+            <div class="card-body">
+              <div class="settings-section">
+                <div class="form-group" style="margin-bottom:.85rem">
+                  <label>Nome da Organização</label>
+                  <input class="form-control" id="cfg-org-name" placeholder="Ex: Associação Cultural">
+                </div>
+                <div class="form-group" style="margin-bottom:.85rem">
+                  <label>Logotipo (URL ou Base64)</label>
+                  <input class="form-control" id="cfg-logo-url" placeholder="https://... ou data:image/...">
+                  <div style="margin-top:.4rem">
+                    <input type="file" id="cfg-logo-file" accept="image/*" style="display:none" onchange="loadLogoFile(this)">
+                    <button class="btn btn-ghost btn-sm" onclick="document.getElementById('cfg-logo-file').click()">📁 Carregar ficheiro</button>
+                  </div>
+                </div>
+                <div class="form-group" style="margin-bottom:.85rem">
+                  <label>Valor da Contribuição Mensal (MZN)</label>
+                  <input class="form-control" id="cfg-contrib-value" type="number" min="0">
+                </div>
+                <div class="form-group" style="margin-bottom:1rem">
+                  <label>Valor da Inscrição (MZN)</label>
+                  <input class="form-control" id="cfg-insc-value" type="number" min="0">
+                </div>
+              </div>
+              <div class="settings-section">
+                <h4>Senhas de Acesso</h4>
+                <div class="form-group" style="margin-bottom:.85rem">
+                  <label>Senha — Administrador</label>
+                  <input class="form-control" id="cfg-pass-admin" type="password" autocomplete="new-password">
+                </div>
+                <div class="form-group" style="margin-bottom:.85rem">
+                  <label>Senha — Tesoureiro</label>
+                  <input class="form-control" id="cfg-pass-teso" type="password" autocomplete="new-password">
+                </div>
+                <div class="form-group" style="margin-bottom:1rem">
+                  <label>Senha — Consulta</label>
+                  <input class="form-control" id="cfg-pass-view" type="password" autocomplete="new-password">
+                </div>
+              </div>
+              <div class="form-actions">
+                <button class="btn btn-primary" onclick="saveSettings()">💾 Guardar</button>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>🎨 Aparência</h3></div>
+            <div class="card-body">
+              <div class="settings-section">
+                <div class="toggle-row">
+                  <div>
+                    <div style="font-weight:600;font-size:.9rem">Modo Escuro</div>
+                    <div style="font-size:.78rem;color:var(--text-muted)">Alterna entre tema claro e escuro</div>
+                  </div>
+                  <label class="toggle-switch">
+                    <input type="checkbox" id="cfg-dark-mode" onchange="applyThemeFromSettings()">
+                    <span class="toggle-slider"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div class="card-header" style="border-top:1px solid var(--border);border-bottom:none"><h3>💾 Backup & Restauro</h3></div>
+            <div class="card-body">
+              <p style="font-size:.85rem;color:var(--text-muted);margin-bottom:1rem">Exporte todos os dados para um ficheiro JSON ou importe um backup anterior.</p>
+              <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+                <button class="btn btn-accent" onclick="exportBackup()">📦 Exportar Backup</button>
+                <button class="btn btn-secondary" onclick="document.getElementById('restore-file').click()">📁 Restaurar</button>
+                <input type="file" id="restore-file" accept=".json" style="display:none" onchange="importBackup(this)">
+              </div>
+              <div style="margin-top:1rem;padding:.75rem;background:var(--danger-lt);border-radius:8px;font-size:.82rem;color:#991b1b">
+                ⚠️ Restaurar irá substituir todos os dados actuais. Faça backup antes.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main><!-- /page-content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ══════════════════════════════════════════
+     MODALS
+═══════════════════════════════════════════ -->
+
+<!-- Member Modal -->
+<div class="modal-backdrop" id="modal-member">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modal-member-title">Novo Membro</h3>
+      <button class="modal-close" onclick="closeModal('modal-member')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Nome Completo *</label>
+          <input class="form-control" id="m-name" placeholder="Nome do membro">
+        </div>
+        <div class="form-group">
+          <label>Contacto / Telefone</label>
+          <input class="form-control" id="m-contact" placeholder="+258 8x xxx xxxx">
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input class="form-control" id="m-email" type="email" placeholder="email@exemplo.com">
+        </div>
+        <div class="form-group">
+          <label>Cargo / Função</label>
+          <input class="form-control" id="m-role" placeholder="Ex: Presidente">
+        </div>
+        <div class="form-group">
+          <label>Data de Adesão</label>
+          <input class="form-control" id="m-date" type="date">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Observações</label>
+          <textarea class="form-control" id="m-obs" rows="2" placeholder="Notas adicionais..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Estado</label>
+          <select class="form-control" id="m-status">
+            <option value="active">Activo</option>
+            <option value="inactive">Inactivo</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-member')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveMember()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Expense Modal -->
+<div class="modal-backdrop" id="modal-expense">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modal-expense-title">Nova Despesa</h3>
+      <button class="modal-close" onclick="closeModal('modal-expense')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Data *</label>
+          <input class="form-control" id="e-date" type="date">
+        </div>
+        <div class="form-group">
+          <label>Valor (MZN) *</label>
+          <input class="form-control" id="e-amount" type="number" min="0" step="0.01" placeholder="0,00">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Motivo / Descrição *</label>
+          <input class="form-control" id="e-reason" placeholder="Ex: Material de escritório">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Beneficiário</label>
+          <input class="form-control" id="e-beneficiary" placeholder="Nome ou entidade">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Observações</label>
+          <textarea class="form-control" id="e-obs" rows="2" placeholder="Detalhes adicionais..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-expense')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveExpense()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Inscription Modal -->
+<div class="modal-backdrop" id="modal-insc">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modal-insc-title">Nova Inscrição</h3>
+      <button class="modal-close" onclick="closeModal('modal-insc')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Membro *</label>
+          <select class="form-control" id="i-member"><option value="">Seleccionar...</option></select>
+        </div>
+        <div class="form-group">
+          <label>Data *</label>
+          <input class="form-control" id="i-date" type="date">
+        </div>
+        <div class="form-group">
+          <label>Valor Pago (MZN)</label>
+          <input class="form-control" id="i-amount" type="number" min="0" step="0.01">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Observação</label>
+          <textarea class="form-control" id="i-obs" rows="2"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-insc')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveInsc()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Contribution Detail Modal -->
+<div class="modal-backdrop" id="modal-contrib-detail">
+  <div class="modal" style="width:min(520px,95vw)">
+    <div class="modal-header">
+      <h3 id="modal-contrib-name">Contribuições</h3>
+      <button class="modal-close" onclick="closeModal('modal-contrib-detail')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:.84rem;color:var(--text-muted);margin-bottom:1rem">Clique num mês para marcar como pago ou não pago.</p>
+      <div class="months-grid" id="contrib-months-grid"></div>
+      <div style="margin-top:1rem;font-size:.88rem;color:var(--text-muted)" id="contrib-detail-total"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="closeModal('modal-contrib-detail')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Backup Modal -->
+<div class="modal-backdrop" id="modal-backup">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>💾 Backup & Restauro</h3>
+      <button class="modal-close" onclick="closeModal('modal-backup')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:.9rem;margin-bottom:1rem">Gerencie os seus dados de forma segura.</p>
+      <div style="display:flex;flex-direction:column;gap:.75rem">
+        <button class="btn btn-accent btn-full" onclick="exportBackup()">📦 Exportar Backup Completo (JSON)</button>
+        <button class="btn btn-secondary btn-full" onclick="exportCSV('resumo')">📥 Exportar Resumo CSV</button>
+        <hr style="border:none;border-top:1px solid var(--border)">
+        <button class="btn btn-ghost btn-full" onclick="document.getElementById('restore-file2').click()">📁 Restaurar a partir de JSON</button>
+        <input type="file" id="restore-file2" accept=".json" style="display:none" onchange="importBackup(this)">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Modal -->
+<div class="modal-backdrop" id="modal-confirm">
+  <div class="modal" style="width:min(420px,95vw)">
+    <div class="modal-header">
+      <h3 id="confirm-title">Confirmar acção</h3>
+      <button class="modal-close" onclick="closeModal('modal-confirm')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p id="confirm-msg" style="font-size:.95rem"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-confirm')">Cancelar</button>
+      <button class="btn btn-danger" id="confirm-ok-btn">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+<script>
+/* ============================================================
+   DATA LAYER
+   Todas as operações de leitura/escrita passam pelas funções
+   db.* — facilita futura integração com backend/API.
+============================================================ */
+const db = {
+  KEY: 'fundoSocial_v1',
+  defaults() {
+    const now = new Date();
+    return {
+      settings: {
+        orgName: 'Fundo Social',
+        logoUrl: '',
+        contribValue: 500,
+        inscValue: 1000,
+        darkMode: false,
+        passwords: { admin: 'admin123', tesoureiro: 'teso123', consulta: 'view123' }
+      },
+      members: [],
+      contributions: {},   // { memberId: { year: { month: bool } } }
+      expenses: [],
+      inscriptions: [],
+      nextId: { member: 1, expense: 1, insc: 1 }
+    };
+  },
+  load() {
+    try {
+      const raw = localStorage.getItem(this.KEY);
+      if (!raw) return this.defaults();
+      return { ...this.defaults(), ...JSON.parse(raw) };
+    } catch { return this.defaults(); }
+  },
+  save(state) {
+    try { localStorage.setItem(this.KEY, JSON.stringify(state)); } catch(e) { toast('Erro ao guardar dados!','error'); }
+  }
+};
+
+/* ── APP STATE ── */
+let STATE = db.load();
+let currentUser = null;
+let editingMemberId = null;
+let editingExpenseId = null;
+let editingInscId = null;
+let contribDetailMemberId = null;
+
+/* ============================================================
+   AUTH
+============================================================ */
+function doLogin() {
+  const profile = document.getElementById('login-profile').value;
+  const pass    = document.getElementById('login-password').value;
+  const err     = document.getElementById('login-error');
+  const expected = STATE.settings.passwords[profile];
+  if (pass !== expected) { err.style.display='block'; return; }
+  err.style.display='none';
+  currentUser = profile;
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').classList.remove('hidden');
+  document.getElementById('sidebar-profile').textContent = profileLabel(profile);
+  applyPermissions();
+  applyTheme(STATE.settings.darkMode);
+  refreshAll();
+  navigateTo('dashboard');
+}
+
+document.getElementById('login-password').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+
+function doLogout() {
+  currentUser = null;
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('login-password').value='';
+}
+
+function profileLabel(p) {
+  return { admin:'Administrador', tesoureiro:'Tesoureiro', consulta:'Consulta' }[p] || p;
+}
+
+function canWrite() { return currentUser === 'admin' || currentUser === 'tesoureiro'; }
+function isAdmin()  { return currentUser === 'admin'; }
+
+function applyPermissions() {
+  document.querySelectorAll('[id$="-actions"]').forEach(el => {
+    el.style.display = canWrite() ? '' : 'none';
+  });
+  document.querySelector('[data-page="settings"]').style.display = isAdmin() ? '' : 'none';
+}
+
+/* ============================================================
+   NAVIGATION
+============================================================ */
+const PAGE_TITLES = {
+  dashboard:'Dashboard', members:'Membros', contributions:'Contribuições',
+  inscriptions:'Inscrições', expenses:'Despesas', history:'Histórico',
+  reports:'Relatórios', settings:'Configurações'
+};
+
+document.querySelectorAll('.nav-item[data-page]').forEach(item => {
+  item.addEventListener('click', () => {
+    navigateTo(item.dataset.page);
+    if(window.innerWidth <= 768) closeSidebar();
+  });
+});
+
+function navigateTo(page) {
+  document.querySelectorAll('.nav-item').forEach(i => i.classList.toggle('active', i.dataset.page===page));
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id==='page-'+page));
+  document.getElementById('topbar-title').textContent = PAGE_TITLES[page] || page;
+  if(page==='dashboard')     renderDashboard();
+  if(page==='members')       renderMembersTable();
+  if(page==='contributions') renderContribTable();
+  if(page==='inscriptions')  renderInscTable();
+  if(page==='expenses')      renderExpensesTable();
+  if(page==='history')       renderHistory();
+  if(page==='reports')       renderReports();
+  if(page==='settings')      loadSettings();
+}
+
+function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
+function closeSidebar()   { document.getElementById('sidebar').classList.remove('open'); }
+
+/* ============================================================
+   THEME
+============================================================ */
+function toggleTheme() {
+  STATE.settings.darkMode = !STATE.settings.darkMode;
+  db.save(STATE);
+  applyTheme(STATE.settings.darkMode);
+  document.getElementById('cfg-dark-mode').checked = STATE.settings.darkMode;
+}
+function applyTheme(dark) {
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+}
+function applyThemeFromSettings() {
+  STATE.settings.darkMode = document.getElementById('cfg-dark-mode').checked;
+  db.save(STATE);
+  applyTheme(STATE.settings.darkMode);
+}
+
+/* ============================================================
+   TOAST
+============================================================ */
+function toast(msg, type='info') {
+  const icon = { success:'✅', error:'❌', info:'ℹ️' }[type] || 'ℹ️';
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span>${icon}</span><span>${msg}</span>`;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(() => el.remove(), 3200);
+}
+
+/* ============================================================
+   MODALS
+============================================================ */
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function openBackupModal() { openModal('modal-backup'); }
+
+function confirmAction(title, msg, cb) {
+  document.getElementById('confirm-title').textContent = title;
+  document.getElementById('confirm-msg').textContent   = msg;
+  const btn = document.getElementById('confirm-ok-btn');
+  btn.onclick = () => { cb(); closeModal('modal-confirm'); };
+  openModal('modal-confirm');
+}
+
+/* ============================================================
+   UTILS
+============================================================ */
+const MONTHS = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const MONTHS_FULL = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+function fmt(n)   { return Number(n||0).toLocaleString('pt-MZ',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmtDate(d) {
+  if(!d) return '—';
+  const dt = new Date(d+'T00:00:00');
+  return dt.toLocaleDateString('pt-MZ',{day:'2-digit',month:'2-digit',year:'numeric'});
+}
+function uid(prefix) {
+  const n = STATE.nextId[prefix]++;
+  db.save(STATE);
+  return `${prefix}_${n}`;
+}
+function today() { return new Date().toISOString().slice(0,10); }
+function yearsList() {
+  const y = new Date().getFullYear();
+  return Array.from({length:5}, (_,i) => y - 2 + i);
+}
+function getMemberName(id) {
+  const m = STATE.members.find(m=>m.id===id);
+  return m ? m.name : '—';
+}
+function refreshAll() {
+  // Update login logo/name from settings
+  updateBranding();
+  // Populate year dropdowns
+  populateYearDropdowns();
+}
+function updateBranding() {
+  const s = STATE.settings;
+  document.getElementById('login-org-name').textContent = s.orgName || 'Fundo Social';
+  document.getElementById('sidebar-org-name').textContent = s.orgName || 'Fundo Social';
+  // logos
+  const lp = document.getElementById('login-logo-display');
+  const sl = document.getElementById('sidebar-logo');
+  if(s.logoUrl) {
+    lp.innerHTML = `<img src="${s.logoUrl}" class="org-logo-img" alt="Logo" onerror="this.parentElement.textContent='🏛️'">`;
+    lp.className = 'login-logo';
+    sl.innerHTML = `<img src="${s.logoUrl}" alt="Logo" onerror="this.textContent='🏛️'">`;
+  } else {
+    lp.className = 'logo-placeholder';
+    lp.textContent = '🏛️';
+    sl.textContent = '🏛️';
+  }
+}
+function populateYearDropdowns() {
+  const y = new Date().getFullYear();
+  const years = yearsList();
+  ['contrib-year','expense-year-filter','hist-year'].forEach(id => {
+    const el = document.getElementById(id);
+    if(!el) return;
+    el.innerHTML = years.map(yr=>`<option value="${yr}"${yr===y?'selected':''}>${yr}</option>`).join('');
+  });
+}
+
+/* ============================================================
+   DASHBOARD
+============================================================ */
+function renderDashboard() {
+  const s = STATE.settings;
+  const totalContrib = calcTotalContributions();
+  const totalInsc    = STATE.inscriptions.reduce((a,i)=>a+Number(i.amount||0),0);
+  const totalExp     = STATE.expenses.reduce((a,e)=>a+Number(e.amount||0),0);
+  const balance      = totalContrib + totalInsc - totalExp;
+  const activeMembers = STATE.members.filter(m=>m.status==='active').length;
+
+  document.getElementById('dashboard-stats').innerHTML = `
+    <div class="stat-card blue">
+      <div class="stat-label">Saldo Actual</div>
+      <div class="stat-value">${fmt(balance)}</div>
+      <div class="stat-sub">MZN disponível</div>
+      <div class="stat-icon">💰</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-label">Total Arrecadado</div>
+      <div class="stat-value">${fmt(totalContrib+totalInsc)}</div>
+      <div class="stat-sub">Contribuições + Inscrições</div>
+      <div class="stat-icon">📈</div>
+    </div>
+    <div class="stat-card red">
+      <div class="stat-label">Total Despesas</div>
+      <div class="stat-value">${fmt(totalExp)}</div>
+      <div class="stat-sub">Total de saídas</div>
+      <div class="stat-icon">📤</div>
+    </div>
+    <div class="stat-card indigo">
+      <div class="stat-label">Membros Activos</div>
+      <div class="stat-value">${activeMembers}</div>
+      <div class="stat-sub">de ${STATE.members.length} registados</div>
+      <div class="stat-icon">👥</div>
+    </div>
+    <div class="stat-card amber">
+      <div class="stat-label">Inscrições</div>
+      <div class="stat-value">${STATE.inscriptions.length}</div>
+      <div class="stat-sub">${fmt(totalInsc)} MZN arrecadado</div>
+      <div class="stat-icon">📋</div>
+    </div>
+  `;
+
+  // Recent members
+  const rmEl = document.getElementById('dash-recent-members');
+  const recentMembers = [...STATE.members].slice(-5).reverse();
+  if(!recentMembers.length) {
+    rmEl.innerHTML = '<div class="empty-state"><span class="e-icon">👥</span><p>Sem membros registados</p></div>';
+  } else {
+    rmEl.innerHTML = `<table><thead><tr><th>Nome</th><th>Estado</th></tr></thead><tbody>
+      ${recentMembers.map(m=>`<tr><td>${m.name}</td><td><span class="badge ${m.status==='active'?'badge-green':'badge-gray'}">${m.status==='active'?'Activo':'Inactivo'}</span></td></tr>`).join('')}
+    </tbody></table>`;
+  }
+
+  // Recent expenses
+  const reEl = document.getElementById('dash-recent-expenses');
+  const recentExp = [...STATE.expenses].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+  if(!recentExp.length) {
+    reEl.innerHTML = '<div class="empty-state"><span class="e-icon">📤</span><p>Sem despesas registadas</p></div>';
+  } else {
+    reEl.innerHTML = `<table><thead><tr><th>Data</th><th>Motivo</th><th>Valor</th></tr></thead><tbody>
+      ${recentExp.map(e=>`<tr><td>${fmtDate(e.date)}</td><td>${e.reason}</td><td style="font-family:var(--mono)">${fmt(e.amount)}</td></tr>`).join('')}
+    </tbody></table>`;
+  }
+
+  drawCharts(totalContrib, totalInsc, totalExp);
+}
+
+function calcTotalContributions() {
+  let total = 0;
+  const val = STATE.settings.contribValue;
+  Object.keys(STATE.contributions).forEach(memberId => {
+    const byYear = STATE.contributions[memberId];
+    Object.keys(byYear).forEach(year => {
+      const byMonth = byYear[year];
+      Object.values(byMonth).forEach(paid => { if(paid) total += Number(val); });
+    });
+  });
+  return total;
+}
+
+function calcContribByMonth(year) {
+  const val = STATE.settings.contribValue;
+  const totals = Array(12).fill(0);
+  Object.keys(STATE.contributions).forEach(memberId => {
+    const byYear = STATE.contributions[memberId];
+    if(!byYear[year]) return;
+    for(let m=0;m<12;m++) {
+      if(byYear[year][m+1]) totals[m] += Number(val);
+    }
+  });
+  return totals;
+}
+
+/* ── CHARTS (pure Canvas, no library) ── */
+function drawCharts(contrib, insc, exp) {
+  drawBarChart('chart-balance',
+    ['Contribuições','Inscrições','Despesas'],
+    [contrib, insc, exp],
+    ['#1d4ed8','#059669','#dc2626']
+  );
+  const year = new Date().getFullYear();
+  const byMonth = calcContribByMonth(year);
+  drawLineChart('chart-months', MONTHS, byMonth, '#1d4ed8');
+}
+
+function drawBarChart(id, labels, data, colors) {
+  const canvas = document.getElementById(id);
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.parentElement.clientWidth || 400;
+  const H = 200;
+  canvas.width = W; canvas.height = H;
+  ctx.clearRect(0,0,W,H);
+  const max = Math.max(...data, 1);
+  const pad = 40; const gap = 20;
+  const barW = (W - pad*2 - gap*(data.length-1)) / data.length;
+  const textColor = getComputedStyle(document.documentElement).getPropertyValue('--text-muted').trim() || '#64748b';
+  data.forEach((val,i) => {
+    const x = pad + i*(barW+gap);
+    const bh = ((val/max)*(H-60));
+    const y = H - 30 - bh;
+    ctx.fillStyle = colors[i];
+    ctx.beginPath();
+    ctx.roundRect(x, y, barW, bh, [4,4,0,0]);
+    ctx.fill();
+    ctx.fillStyle = textColor;
+    ctx.font = '11px system-ui';
+    ctx.textAlign = 'center';
+    ctx.fillText(labels[i], x+barW/2, H-10);
+    if(val>0) {
+      ctx.fillStyle = colors[i];
+      ctx.font = 'bold 11px system-ui';
+      ctx.fillText(fmt(val), x+barW/2, y-4);
+    }
+  });
+}
+
+function drawLineChart(id, labels, data, color) {
+  const canvas = document.getElementById(id);
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.parentElement.clientWidth || 400;
+  const H = 200;
+  canvas.width = W; canvas.height = H;
+  ctx.clearRect(0,0,W,H);
+  const max = Math.max(...data, 1);
+  const pad = 40; const plotW = W-pad*2; const plotH = H-50;
+  const textColor = getComputedStyle(document.documentElement).getPropertyValue('--text-muted').trim() || '#64748b';
+  // grid
+  ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--border').trim() || '#e2e8f0';
+  ctx.lineWidth = 1;
+  [0,.25,.5,.75,1].forEach(t => {
+    const y = 20 + plotH*(1-t);
+    ctx.beginPath(); ctx.moveTo(pad,y); ctx.lineTo(W-pad,y); ctx.stroke();
+  });
+  // fill + line
+  const pts = data.map((v,i) => [pad + i*(plotW/(labels.length-1||1)), 20 + plotH*(1-(v/max))]);
+  ctx.beginPath(); ctx.moveTo(pts[0][0], H-30);
+  pts.forEach(([x,y]) => ctx.lineTo(x,y));
+  ctx.lineTo(pts[pts.length-1][0], H-30);
+  ctx.closePath();
+  ctx.fillStyle = color+'22';
+  ctx.fill();
+  ctx.strokeStyle = color; ctx.lineWidth = 2.5;
+  ctx.beginPath(); pts.forEach(([x,y],i) => i===0?ctx.moveTo(x,y):ctx.lineTo(x,y)); ctx.stroke();
+  // dots + labels
+  pts.forEach(([x,y],i) => {
+    ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2);
+    ctx.fillStyle = '#fff'; ctx.fill();
+    ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = textColor; ctx.font='10px system-ui'; ctx.textAlign='center';
+    ctx.fillText(labels[i], x, H-10);
+  });
+}
+
+/* ============================================================
+   MEMBERS
+============================================================ */
+function openMemberModal(id=null) {
+  if(!canWrite()) return;
+  editingMemberId = id;
+  const title = id ? 'Editar Membro' : 'Novo Membro';
+  document.getElementById('modal-member-title').textContent = title;
+  if(id) {
+    const m = STATE.members.find(m=>m.id===id);
+    document.getElementById('m-name').value    = m.name||'';
+    document.getElementById('m-contact').value = m.contact||'';
+    document.getElementById('m-email').value   = m.email||'';
+    document.getElementById('m-role').value    = m.role||'';
+    document.getElementById('m-date').value    = m.date||'';
+    document.getElementById('m-obs').value     = m.obs||'';
+    document.getElementById('m-status').value  = m.status||'active';
+  } else {
+    ['m-name','m-contact','m-email','m-role','m-obs'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('m-date').value   = today();
+    document.getElementById('m-status').value = 'active';
+  }
+  openModal('modal-member');
+}
+
+function saveMember() {
+  const name = document.getElementById('m-name').value.trim();
+  if(!name) { toast('O nome é obrigatório.','error'); return; }
+  if(editingMemberId) {
+    const m = STATE.members.find(m=>m.id===editingMemberId);
+    Object.assign(m, {
+      name, contact:document.getElementById('m-contact').value.trim(),
+      email:document.getElementById('m-email').value.trim(),
+      role:document.getElementById('m-role').value.trim(),
+      date:document.getElementById('m-date').value,
+      obs:document.getElementById('m-obs').value.trim(),
+      status:document.getElementById('m-status').value
+    });
+    toast('Membro actualizado.','success');
+  } else {
+    STATE.members.push({
+      id: uid('member'), name,
+      contact:document.getElementById('m-contact').value.trim(),
+      email:document.getElementById('m-email').value.trim(),
+      role:document.getElementById('m-role').value.trim(),
+      date:document.getElementById('m-date').value,
+      obs:document.getElementById('m-obs').value.trim(),
+      status:document.getElementById('m-status').value
+    });
+    toast('Membro adicionado.','success');
+  }
+  db.save(STATE);
+  closeModal('modal-member');
+  renderMembersTable();
+}
+
+function deleteMember(id) {
+  confirmAction('Excluir Membro','Esta acção é irreversível. Deseja continuar?', () => {
+    STATE.members = STATE.members.filter(m=>m.id!==id);
+    delete STATE.contributions[id];
+    db.save(STATE);
+    renderMembersTable();
+    toast('Membro removido.','info');
+  });
+}
+
+function renderMembersTable() {
+  const q = (document.getElementById('member-search')?.value||'').toLowerCase();
+  const filtered = STATE.members.filter(m =>
+    m.name.toLowerCase().includes(q) ||
+    (m.contact||'').toLowerCase().includes(q) ||
+    (m.role||'').toLowerCase().includes(q)
+  );
+  const tbody = document.getElementById('members-tbody');
+  if(!filtered.length) {
+    tbody.innerHTML=`<tr><td colspan="7"><div class="empty-state"><span class="e-icon">👥</span><p>Nenhum membro encontrado</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = filtered.map((m,i)=>`
+    <tr>
+      <td style="color:var(--text-muted);font-size:.82rem">${i+1}</td>
+      <td><strong>${m.name}</strong>${m.role?`<br><span style="font-size:.75rem;color:var(--text-muted)">${m.role}</span>`:''}</td>
+      <td>${m.contact||'—'}</td>
+      <td>${m.role||'—'}</td>
+      <td>${fmtDate(m.date)}</td>
+      <td><span class="badge ${m.status==='active'?'badge-green':'badge-gray'}">${m.status==='active'?'Activo':'Inactivo'}</span></td>
+      <td>
+        ${canWrite()?`
+          <button class="btn btn-ghost btn-sm btn-icon" title="Editar" onclick="openMemberModal('${m.id}')">✏️</button>
+          <button class="btn btn-ghost btn-sm btn-icon" title="Excluir" onclick="deleteMember('${m.id}')">🗑️</button>
+        `:'—'}
+      </td>
+    </tr>
+  `).join('');
+}
+
+/* ============================================================
+   CONTRIBUTIONS
+============================================================ */
+function renderContribTable() {
+  const q    = (document.getElementById('contrib-search')?.value||'').toLowerCase();
+  const year = Number(document.getElementById('contrib-year')?.value || new Date().getFullYear());
+  const val  = STATE.settings.contribValue;
+
+  const filtered = STATE.members.filter(m => m.name.toLowerCase().includes(q) && m.status==='active');
+  const tbody = document.getElementById('contrib-tbody');
+  if(!filtered.length) {
+    tbody.innerHTML=`<tr><td colspan="15"><div class="empty-state"><span class="e-icon">💰</span><p>Sem membros activos</p></div></td></tr>`;
+    return;
+  }
+  let grandTotal = 0;
+  tbody.innerHTML = filtered.map(m => {
+    const byYear = STATE.contributions[m.id]?.[year] || {};
+    const paid   = Object.values(byYear).filter(Boolean).length;
+    const total  = paid * Number(val);
+    grandTotal  += total;
+    const pct    = Math.round((paid/12)*100);
+    const cells  = MONTHS.map((_,idx) => {
+      const isPaid = byYear[idx+1] || false;
+      return `<td style="text-align:center">
+        <button onclick="toggleContrib('${m.id}',${year},${idx+1})"
+          style="background:${isPaid?'var(--accent-lt)':'var(--neutral-100)'};
+          border:1.5px solid ${isPaid?'var(--accent)':'var(--border)'};
+          border-radius:6px;padding:.25rem .45rem;font-size:.78rem;
+          color:${isPaid?'#065f46':'var(--text-muted)'};cursor:pointer;transition:all .15s"
+          title="${isPaid?'Pago - clique para desmarcar':'Não pago - clique para marcar'}">
+          ${isPaid?'✓':'·'}
+        </button>
+      </td>`;
+    }).join('');
+    return `<tr>
+      <td><strong>${m.name}</strong></td>
+      ${cells}
+      <td style="font-family:var(--mono);font-weight:700">${fmt(total)}</td>
+      <td>
+        <div class="progress" style="width:60px;margin-bottom:2px"><div class="progress-bar" style="width:${pct}%"></div></div>
+        <span style="font-size:.72rem;color:var(--text-muted)">${pct}%</span>
+      </td>
+    </tr>`;
+  }).join('');
+  document.getElementById('contrib-summary').textContent = `Total arrecadado em ${year}: ${fmt(grandTotal)} MZN`;
+}
+
+function toggleContrib(memberId, year, month) {
+  if(!canWrite()) { toast('Sem permissão para editar.','error'); return; }
+  if(!STATE.contributions[memberId]) STATE.contributions[memberId] = {};
+  if(!STATE.contributions[memberId][year]) STATE.contributions[memberId][year] = {};
+  const cur = STATE.contributions[memberId][year][month] || false;
+  STATE.contributions[memberId][year][month] = !cur;
+  db.save(STATE);
+  renderContribTable();
+}
+
+function openContribDetail(memberId) {
+  contribDetailMemberId = memberId;
+  const m = STATE.members.find(m=>m.id===memberId);
+  document.getElementById('modal-contrib-name').textContent = m.name + ' – Contribuições';
+  renderContribMonthsGrid();
+  openModal('modal-contrib-detail');
+}
+
+function renderContribMonthsGrid() {
+  const year = Number(document.getElementById('contrib-year')?.value || new Date().getFullYear());
+  const id   = contribDetailMemberId;
+  const byYear = STATE.contributions[id]?.[year] || {};
+  const val  = STATE.settings.contribValue;
+  const paid = Object.values(byYear).filter(Boolean).length;
+  document.getElementById('contrib-detail-total').textContent =
+    `Pago: ${paid} meses = ${fmt(paid*Number(val))} MZN`;
+  document.getElementById('contrib-months-grid').innerHTML = MONTHS_FULL.map((name,i)=>{
+    const isPaid = byYear[i+1]||false;
+    return `<div class="month-cell ${isPaid?'paid':'unpaid'}" onclick="toggleContrib('${id}',${year},${i+1});renderContribMonthsGrid()">
+      <span class="m-label">${name.slice(0,3)}</span>
+      <div class="m-dot"></div>
+      <span style="font-size:.7rem;color:${isPaid?'#065f46':'var(--text-muted)'}">${isPaid?'Pago':'—'}</span>
+    </div>`;
+  }).join('');
+}
+
+/* ============================================================
+   INSCRIPTIONS
+============================================================ */
+function openInscModal(id=null) {
+  if(!canWrite()) return;
+  editingInscId = id;
+  // populate member select
+  const sel = document.getElementById('i-member');
+  sel.innerHTML = '<option value="">Seleccionar...</option>' +
+    STATE.members.filter(m=>m.status==='active').map(m=>`<option value="${m.id}">${m.name}</option>`).join('');
+  if(id) {
+    const rec = STATE.inscriptions.find(r=>r.id===id);
+    sel.value = rec.memberId||'';
+    document.getElementById('i-date').value   = rec.date||'';
+    document.getElementById('i-amount').value = rec.amount||'';
+    document.getElementById('i-obs').value    = rec.obs||'';
+    document.getElementById('modal-insc-title').textContent = 'Editar Inscrição';
+  } else {
+    sel.value='';
+    document.getElementById('i-date').value   = today();
+    document.getElementById('i-amount').value = STATE.settings.inscValue||0;
+    document.getElementById('i-obs').value    = '';
+    document.getElementById('modal-insc-title').textContent = 'Nova Inscrição';
+  }
+  openModal('modal-insc');
+}
+
+function saveInsc() {
+  const memberId = document.getElementById('i-member').value;
+  if(!memberId) { toast('Seleccione um membro.','error'); return; }
+  const rec = {
+    memberId, date:document.getElementById('i-date').value,
+    amount:Number(document.getElementById('i-amount').value)||0,
+    obs:document.getElementById('i-obs').value.trim()
+  };
+  if(editingInscId) {
+    const idx = STATE.inscriptions.findIndex(r=>r.id===editingInscId);
+    STATE.inscriptions[idx] = { ...STATE.inscriptions[idx], ...rec };
+    toast('Inscrição actualizada.','success');
+  } else {
+    STATE.inscriptions.push({ id:uid('insc'), ...rec });
+    toast('Inscrição registada.','success');
+  }
+  db.save(STATE);
+  closeModal('modal-insc');
+  renderInscTable();
+}
+
+function deleteInsc(id) {
+  confirmAction('Excluir Inscrição','Deseja remover esta inscrição?', () => {
+    STATE.inscriptions = STATE.inscriptions.filter(r=>r.id!==id);
+    db.save(STATE);
+    renderInscTable();
+    toast('Inscrição removida.','info');
+  });
+}
+
+function renderInscTable() {
+  const q = (document.getElementById('insc-search')?.value||'').toLowerCase();
+  const filtered = STATE.inscriptions.filter(r => getMemberName(r.memberId).toLowerCase().includes(q));
+  const tbody = document.getElementById('insc-tbody');
+  if(!filtered.length) {
+    tbody.innerHTML=`<tr><td colspan="6"><div class="empty-state"><span class="e-icon">📋</span><p>Sem inscrições registadas</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = filtered.map((r,i)=>`
+    <tr>
+      <td style="color:var(--text-muted)">${i+1}</td>
+      <td>${getMemberName(r.memberId)}</td>
+      <td>${fmtDate(r.date)}</td>
+      <td style="font-family:var(--mono)">${fmt(r.amount)}</td>
+      <td>${r.obs||'—'}</td>
+      <td>
+        ${canWrite()?`
+          <button class="btn btn-ghost btn-sm btn-icon" onclick="openInscModal('${r.id}')">✏️</button>
+          <button class="btn btn-ghost btn-sm btn-icon" onclick="deleteInsc('${r.id}')">🗑️</button>
+        `:'—'}
+      </td>
+    </tr>
+  `).join('');
+}
+
+/* ============================================================
+   EXPENSES
+============================================================ */
+function openExpenseModal(id=null) {
+  if(!canWrite()) return;
+  editingExpenseId = id;
+  if(id) {
+    const e = STATE.expenses.find(e=>e.id===id);
+    document.getElementById('e-date').value        = e.date||'';
+    document.getElementById('e-amount').value      = e.amount||'';
+    document.getElementById('e-reason').value      = e.reason||'';
+    document.getElementById('e-beneficiary').value = e.beneficiary||'';
+    document.getElementById('e-obs').value         = e.obs||'';
+    document.getElementById('modal-expense-title').textContent = 'Editar Despesa';
+  } else {
+    ['e-reason','e-beneficiary','e-obs'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('e-date').value   = today();
+    document.getElementById('e-amount').value = '';
+    document.getElementById('modal-expense-title').textContent = 'Nova Despesa';
+  }
+  openModal('modal-expense');
+}
+
+function saveExpense() {
+  const date   = document.getElementById('e-date').value;
+  const amount = Number(document.getElementById('e-amount').value);
+  const reason = document.getElementById('e-reason').value.trim();
+  if(!date||!amount||!reason) { toast('Data, valor e motivo são obrigatórios.','error'); return; }
+  const rec = {
+    date, amount, reason,
+    beneficiary: document.getElementById('e-beneficiary').value.trim(),
+    obs: document.getElementById('e-obs').value.trim()
+  };
+  if(editingExpenseId) {
+    const idx = STATE.expenses.findIndex(e=>e.id===editingExpenseId);
+    STATE.expenses[idx] = { ...STATE.expenses[idx], ...rec };
+    toast('Despesa actualizada.','success');
+  } else {
+    STATE.expenses.push({ id:uid('expense'), ...rec });
+    toast('Despesa registada.','success');
+  }
+  db.save(STATE);
+  closeModal('modal-expense');
+  renderExpensesTable();
+}
+
+function deleteExpense(id) {
+  confirmAction('Excluir Despesa','Esta acção é irreversível.', () => {
+    STATE.expenses = STATE.expenses.filter(e=>e.id!==id);
+    db.save(STATE);
+    renderExpensesTable();
+    toast('Despesa removida.','info');
+  });
+}
+
+function renderExpensesTable() {
+  const q    = (document.getElementById('expense-search')?.value||'').toLowerCase();
+  const year = document.getElementById('expense-year-filter')?.value;
+  let filtered = STATE.expenses.filter(e =>
+    (e.reason||'').toLowerCase().includes(q) ||
+    (e.beneficiary||'').toLowerCase().includes(q)
+  );
+  if(year) filtered = filtered.filter(e=>(e.date||'').startsWith(year));
+  filtered.sort((a,b)=>b.date.localeCompare(a.date));
+  const totalYear = filtered.reduce((s,e)=>s+Number(e.amount||0),0);
+  const totalAll  = STATE.expenses.reduce((s,e)=>s+Number(e.amount||0),0);
+
+  document.getElementById('expense-stats').innerHTML = `
+    <div class="stat-card red"><div class="stat-label">Despesas ${year}</div><div class="stat-value">${fmt(totalYear)}</div><div class="stat-sub">MZN em ${filtered.length} registos</div></div>
+    <div class="stat-card amber"><div class="stat-label">Total Histórico</div><div class="stat-value">${fmt(totalAll)}</div><div class="stat-sub">MZN total de saídas</div></div>
+  `;
+
+  const tbody = document.getElementById('expenses-tbody');
+  if(!filtered.length) {
+    tbody.innerHTML=`<tr><td colspan="7"><div class="empty-state"><span class="e-icon">📤</span><p>Sem despesas para este filtro</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = filtered.map((e,i)=>`
+    <tr>
+      <td style="color:var(--text-muted)">${i+1}</td>
+      <td>${fmtDate(e.date)}</td>
+      <td><strong>${e.reason}</strong></td>
+      <td>${e.beneficiary||'—'}</td>
+      <td style="font-family:var(--mono);font-weight:700;color:var(--danger)">${fmt(e.amount)}</td>
+      <td style="font-size:.82rem;color:var(--text-muted);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${e.obs||''}">${e.obs||'—'}</td>
+      <td>
+        ${canWrite()?`
+          <button class="btn btn-ghost btn-sm btn-icon" onclick="openExpenseModal('${e.id}')">✏️</button>
+          <button class="btn btn-ghost btn-sm btn-icon" onclick="deleteExpense('${e.id}')">🗑️</button>
+        `:'—'}
+      </td>
+    </tr>
+  `).join('');
+}
+
+/* ============================================================
+   HISTORY
+============================================================ */
+function buildHistory() {
+  const events = [];
+  const val = STATE.settings.contribValue;
+
+  // Contributions
+  Object.keys(STATE.contributions).forEach(memberId => {
+    const byYear = STATE.contributions[memberId];
+    Object.keys(byYear).forEach(year => {
+      Object.keys(byYear[year]).forEach(month => {
+        if(byYear[year][month]) {
+          events.push({
+            type:'contribution',
+            date:`${year}-${String(month).padStart(2,'0')}-01`,
+            desc:`Contribuição — ${MONTHS_FULL[month-1]} ${year}`,
+            person: getMemberName(memberId),
+            amount: Number(val)
+          });
+        }
+      });
+    });
+  });
+
+  // Inscriptions
+  STATE.inscriptions.forEach(r => {
+    events.push({
+      type:'inscription', date:r.date,
+      desc:'Inscrição', person:getMemberName(r.memberId), amount:Number(r.amount||0)
+    });
+  });
+
+  // Expenses
+  STATE.expenses.forEach(e => {
+    events.push({
+      type:'expense', date:e.date,
+      desc:e.reason, person:e.beneficiary||'—', amount:-Number(e.amount||0)
+    });
+  });
+
+  return events.sort((a,b)=>b.date.localeCompare(a.date));
+}
+
+function renderHistory() {
+  const year  = document.getElementById('hist-year')?.value||'';
+  const month = document.getElementById('hist-month')?.value||'';
+  const type  = document.getElementById('hist-type')?.value||'';
+  let events  = buildHistory();
+  if(year)  events = events.filter(e=>(e.date||'').startsWith(year));
+  if(month) events = events.filter(e=>e.date?.split('-')[1]===String(month).padStart(2,'0'));
+  if(type)  events = events.filter(e=>e.type===type);
+
+  document.getElementById('hist-count').textContent = `${events.length} registro(s)`;
+  const tbody = document.getElementById('history-tbody');
+  if(!events.length) {
+    tbody.innerHTML=`<tr><td colspan="5"><div class="empty-state"><span class="e-icon">🕐</span><p>Nenhum registo encontrado</p></div></td></tr>`;
+    return;
+  }
+  const typeBadge = t => ({
+    contribution:'<span class="badge badge-green">Contribuição</span>',
+    inscription :'<span class="badge badge-blue">Inscrição</span>',
+    expense     :'<span class="badge badge-red">Despesa</span>'
+  }[t]||t);
+
+  tbody.innerHTML = events.map(e=>`
+    <tr>
+      <td>${fmtDate(e.date)}</td>
+      <td>${typeBadge(e.type)}</td>
+      <td>${e.desc}</td>
+      <td>${e.person}</td>
+      <td style="font-family:var(--mono);font-weight:700;color:${e.amount>=0?'var(--accent)':'var(--danger)'}">
+        ${e.amount>=0?'+':''}${fmt(Math.abs(e.amount))}
+      </td>
+    </tr>
+  `).join('');
+}
+
+/* ============================================================
+   REPORTS
+============================================================ */
+function switchTab(ns, tab, btn) {
+  document.querySelectorAll(`#page-reports .tab-btn`).forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll(`[id^="${ns}-tab-"]`).forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(`${ns}-tab-${tab}`).classList.add('active');
+  if(tab==='membros')    renderReportMembers();
+  if(tab==='financeiro') renderReportFinanceiro();
+}
+
+function renderReports() {
+  renderReportResumo();
+  renderReportMembers();
+  renderReportFinanceiro();
+}
+
+function renderReportResumo() {
+  const totalContrib = calcTotalContributions();
+  const totalInsc    = STATE.inscriptions.reduce((a,i)=>a+Number(i.amount||0),0);
+  const totalExp     = STATE.expenses.reduce((a,e)=>a+Number(e.amount||0),0);
+  const balance      = totalContrib + totalInsc - totalExp;
+
+  document.getElementById('report-resumo').innerHTML = `
+    <div class="stats-grid">
+      <div class="stat-card blue"><div class="stat-label">Saldo</div><div class="stat-value">${fmt(balance)}</div><div class="stat-sub">MZN</div></div>
+      <div class="stat-card green"><div class="stat-label">Contribuições</div><div class="stat-value">${fmt(totalContrib)}</div><div class="stat-sub">MZN</div></div>
+      <div class="stat-card indigo"><div class="stat-label">Inscrições</div><div class="stat-value">${fmt(totalInsc)}</div><div class="stat-sub">MZN</div></div>
+      <div class="stat-card red"><div class="stat-label">Despesas</div><div class="stat-value">${fmt(totalExp)}</div><div class="stat-sub">MZN</div></div>
+    </div>
+    <div class="card" style="margin-top:1rem">
+      <div class="card-header"><h3>Resumo Financeiro</h3></div>
+      <div class="card-body">
+        <table><thead><tr><th>Descrição</th><th>Valor (MZN)</th></tr></thead><tbody>
+          <tr><td>Total Contribuições</td><td style="font-family:var(--mono)">${fmt(totalContrib)}</td></tr>
+          <tr><td>Total Inscrições</td><td style="font-family:var(--mono)">${fmt(totalInsc)}</td></tr>
+          <tr><td><strong>Total Entradas</strong></td><td style="font-family:var(--mono);font-weight:700;color:var(--accent)">${fmt(totalContrib+totalInsc)}</td></tr>
+          <tr><td>Total Despesas</td><td style="font-family:var(--mono);color:var(--danger)">${fmt(totalExp)}</td></tr>
+          <tr style="background:var(--brand-50)"><td><strong>Saldo Disponível</strong></td><td style="font-family:var(--mono);font-weight:800;color:var(--brand-600)">${fmt(balance)}</td></tr>
+        </tbody></table>
+      </div>
+    </div>`;
+}
+
+function renderReportMembers() {
+  const el = document.getElementById('report-membros-table');
+  if(!STATE.members.length) { el.innerHTML='<div class="empty-state"><p>Sem membros</p></div>'; return; }
+  el.innerHTML = `<table><thead><tr><th>#</th><th>Nome</th><th>Contacto</th><th>Cargo</th><th>Adesão</th><th>Estado</th></tr></thead><tbody>
+    ${STATE.members.map((m,i)=>`<tr>
+      <td>${i+1}</td><td>${m.name}</td><td>${m.contact||'—'}</td>
+      <td>${m.role||'—'}</td><td>${fmtDate(m.date)}</td>
+      <td><span class="badge ${m.status==='active'?'badge-green':'badge-gray'}">${m.status==='active'?'Activo':'Inactivo'}</span></td>
+    </tr>`).join('')}
+  </tbody></table>`;
+}
+
+function renderReportFinanceiro() {
+  const events = buildHistory();
+  const el = document.getElementById('report-financeiro-table');
+  if(!events.length) { el.innerHTML='<div class="empty-state"><p>Sem movimentos</p></div>'; return; }
+  el.innerHTML = `<table><thead><tr><th>Data</th><th>Tipo</th><th>Descrição</th><th>Pessoa/Beneficiário</th><th>Valor</th></tr></thead><tbody>
+    ${events.map(e=>`<tr>
+      <td>${fmtDate(e.date)}</td>
+      <td>${e.type}</td>
+      <td>${e.desc}</td>
+      <td>${e.person}</td>
+      <td style="font-family:var(--mono);color:${e.amount>=0?'var(--accent)':'var(--danger)'}">${e.amount>=0?'+':''}${fmt(Math.abs(e.amount))}</td>
+    </tr>`).join('')}
+  </tbody></table>`;
+}
+
+/* ============================================================
+   EXPORT / BACKUP
+============================================================ */
+function exportCSV(type) {
+  let rows=[], filename='';
+  if(type==='resumo') {
+    filename='resumo_financeiro.csv';
+    rows=[['Descrição','Valor (MZN)'],
+      ['Total Contribuições', calcTotalContributions()],
+      ['Total Inscrições', STATE.inscriptions.reduce((a,i)=>a+Number(i.amount||0),0)],
+      ['Total Despesas', STATE.expenses.reduce((a,e)=>a+Number(e.amount||0),0)]];
+  } else if(type==='membros') {
+    filename='membros.csv';
+    rows=[['#','Nome','Contacto','Cargo','Data Adesão','Estado'],...STATE.members.map((m,i)=>[i+1,m.name,m.contact||'',m.role||'',m.date||'',m.status])];
+  } else if(type==='financeiro') {
+    filename='historico_financeiro.csv';
+    rows=[['Data','Tipo','Descrição','Pessoa','Valor'],...buildHistory().map(e=>[e.date,e.type,e.desc,e.person,e.amount])];
+  }
+  const csv = rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  downloadFile(csv,'text/csv',filename);
+  toast('CSV exportado.','success');
+}
+
+function exportJSON() {
+  const data = JSON.stringify(STATE, null, 2);
+  downloadFile(data,'application/json','fundo_social_backup.json');
+  toast('JSON exportado.','success');
+}
+
+function exportBackup() {
+  exportJSON();
+  closeModal('modal-backup');
+}
+
+function importBackup(input) {
+  const file = input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if(!data.members || !data.settings) { toast('Ficheiro inválido.','error'); return; }
+      STATE = { ...db.defaults(), ...data };
+      db.save(STATE);
+      refreshAll();
+      navigateTo('dashboard');
+      toast('Backup restaurado com sucesso!','success');
+      closeModal('modal-backup'); closeModal('modal-confirm');
+    } catch { toast('Erro ao ler o ficheiro.','error'); }
+  };
+  reader.readAsText(file);
+  input.value='';
+}
+
+function downloadFile(content, mime, filename) {
+  const blob = new Blob([content],{type:mime});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+/* ============================================================
+   SETTINGS
+============================================================ */
+function loadSettings() {
+  const s = STATE.settings;
+  document.getElementById('cfg-org-name').value    = s.orgName||'';
+  document.getElementById('cfg-logo-url').value    = s.logoUrl||'';
+  document.getElementById('cfg-contrib-value').value = s.contribValue||0;
+  document.getElementById('cfg-insc-value').value  = s.inscValue||0;
+  document.getElementById('cfg-dark-mode').checked = s.darkMode||false;
+  document.getElementById('cfg-pass-admin').value  = s.passwords?.admin||'';
+  document.getElementById('cfg-pass-teso').value   = s.passwords?.tesoureiro||'';
+  document.getElementById('cfg-pass-view').value   = s.passwords?.consulta||'';
+}
+
+function saveSettings() {
+  if(!isAdmin()) { toast('Apenas o administrador pode alterar as configurações.','error'); return; }
+  const s = STATE.settings;
+  s.orgName      = document.getElementById('cfg-org-name').value.trim() || 'Fundo Social';
+  s.logoUrl      = document.getElementById('cfg-logo-url').value.trim();
+  s.contribValue = Number(document.getElementById('cfg-contrib-value').value)||0;
+  s.inscValue    = Number(document.getElementById('cfg-insc-value').value)||0;
+  s.darkMode     = document.getElementById('cfg-dark-mode').checked;
+  const pa = document.getElementById('cfg-pass-admin').value;
+  const pt = document.getElementById('cfg-pass-teso').value;
+  const pv = document.getElementById('cfg-pass-view').value;
+  if(pa) s.passwords.admin       = pa;
+  if(pt) s.passwords.tesoureiro  = pt;
+  if(pv) s.passwords.consulta    = pv;
+  db.save(STATE);
+  applyTheme(s.darkMode);
+  updateBranding();
+  toast('Configurações guardadas.','success');
+}
+
+function loadLogoFile(input) {
+  const file = input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    document.getElementById('cfg-logo-url').value = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+/* ============================================================
+   CLOSE MODAL ON BACKDROP CLICK
+============================================================ */
+document.querySelectorAll('.modal-backdrop').forEach(bd => {
+  bd.addEventListener('click', e => {
+    if(e.target === bd) bd.classList.remove('open');
+  });
+});
+
+/* ============================================================
+   KEYBOARD SHORTCUTS
+============================================================ */
+document.addEventListener('keydown', e => {
+  if(e.key==='Escape') document.querySelectorAll('.modal-backdrop.open').forEach(m=>m.classList.remove('open'));
+});
+
+/* ============================================================
+   BOOT
+============================================================ */
+(function init() {
+  applyTheme(STATE.settings.darkMode);
+  updateBranding();
+  populateYearDropdowns();
+  // Auto-login display tweaks
+  document.getElementById('login-org-name').textContent = STATE.settings.orgName||'Fundo Social';
+})();
+</script>
+</body>
+</html>
